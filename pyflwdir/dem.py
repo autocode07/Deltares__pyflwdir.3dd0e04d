@@ -386,17 +386,6 @@ def _local_d4(idx0, idx_ds, ncol):
         idx0 + 1,
         idx0 - ncol,
     ]  # n, w, s, e, n
-    if idx_ds != idx0:
-        idxs_diag = [
-            idx0 - ncol - 1,
-            idx0 + ncol - 1,
-            idx0 + ncol + 1,
-            idx0 - ncol + 1,
-        ]  # nw, sw, se, ne
-        di = idxs_diag.index(idx_ds)
-        return np.asarray(idxs_d4[di : di + 2])
-    else:
-        return np.asarray(idxs_d4[1:])
 
 
 @njit
