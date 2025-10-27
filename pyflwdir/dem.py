@@ -73,17 +73,10 @@ def fill_depressions(
         raise ValueError('"connectivity" should either be 4 or 8')
     # pfff.. numba does not allow creation of numpy bool arrays using normal methods
     struct = np.array([bool(1) for s in range(9)]).reshape((3, 3))
-    if connectivity == 4:
-        struct[0, 0], struct[-1, -1] = False, False
-        struct[0, -1], struct[-1, 0] = False, False
 
     # initiate queue
     if idxs_pit is None:  # with edge cells
         queued = gis_utils.get_edge(~done, structure=struct)
-        if elv_max is not None:
-            queued = np.logical_and(queued, elevtn <= elv_max)
-            if not np.any(queued):
-                raise ValueError("No initial outlet cells found.")
     else:  # with user defined outlet cells
         queued = np.array([bool(0) for s in range(elevtn.size)]).reshape((nrow, ncol))
         for idx in idxs_pit:
@@ -100,11 +93,6 @@ def fill_depressions(
         heapq.heappush(
             q, (np.float32(elevtn[r, c]), np.uint8(1), np.uint32(r), np.uint32(c))
         )
-    # restrict queue to global edge mimimum (single outlet)
-    if outlets == "min":
-        q = [heapq.heappop(q)]
-        queued[:, :] = False
-        queued[q[0][-2], q[0][-1]] = True
 
     # loop over cells and neighbors with ascending cell elevation.
     drs, dcs = np.where(struct)
